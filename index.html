@@ -1,0 +1,2073 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- Copyright (C) 2026 Pedro Sordo Martínez <amurlaniakea@gmail.com> -->
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Star Music Lab — The Secret Pattern of Music</title>
+  <style>
+    /* ==========================================================================
+       SISTEMA DE DISEÑO — TEMA OSCURO POR DEFECTO + MODO CLARO (data-theme)
+       ========================================================================== */
+    :root,
+    [data-theme="dark"] {
+      --bg-app: #050811;
+      --bg-surface: #0b1120;
+      --bg-panel: #0f172a;
+      --bg-card: #162138;
+      --bg-input: #10192d;
+      --border: #233352;
+      --border-strong: #37507e;
+      --text-main: #eef4ff;
+      --text-sub: #9cb1d4;
+      --text-muted: #64799e;
+      --canvas-bg: #04070e;
+      --accent-cyan: #00f0ff;
+      --accent-magenta: #ff2a85;
+      --accent-amber: #ffbe0b;
+      --accent-emerald: #00e676;
+      --accent-violet: #a855f7;
+      --shadow-panel: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    [data-theme="light"] {
+      --bg-app: #eef3fa;
+      --bg-surface: #ffffff;
+      --bg-panel: #ffffff;
+      --bg-card: #f4f7fc;
+      --bg-input: #f8fafd;
+      --border: #cbd5e1;
+      --border-strong: #94a3b8;
+      --text-main: #0f172a;
+      --text-sub: #334155;
+      --text-muted: #64748b;
+      --canvas-bg: #f8fafc;
+      --accent-cyan: #0284c7;
+      --accent-magenta: #db2777;
+      --accent-amber: #d97706;
+      --accent-emerald: #059669;
+      --accent-violet: #7c3aed;
+      --shadow-panel: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "JetBrains Mono", "Fira Code", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* ==========================================================================
+       CABECERA Y LEMA
+       ========================================================================== */
+    header {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.85rem 1.35rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.9rem;
+      position: sticky;
+      top: 0;
+      z-index: 25;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.16), rgba(255, 42, 133, 0.16));
+      border: 1px solid var(--accent-cyan);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-titles h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-titles .subtitle {
+      font-size: 0.72rem;
+      color: var(--accent-cyan);
+      display: block;
+    }
+
+    .brand-titles .motto-inline {
+      font-size: 0.68rem;
+      color: var(--text-sub);
+      display: block;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.42rem 0.7rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .seg-btn:hover {
+      color: var(--text-main);
+      background: rgba(0, 240, 255, 0.08);
+    }
+
+    .seg-btn.active {
+      background: var(--accent-cyan);
+      color: #04070d;
+    }
+
+    .toggle-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.42rem 0.75rem;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .toggle-pill:hover {
+      border-color: var(--accent-cyan);
+    }
+
+    .toggle-pill.active-neon {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
+    }
+
+    /* ==========================================================================
+       CUERPO PRINCIPAL — REJILLA DIDÁCTICA
+       ========================================================================== */
+    main {
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 1.15rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(340px, 1.15fr) minmax(320px, 0.85fr);
+      gap: 1rem;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    details.collapsible-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.75rem 1.05rem;
+      box-shadow: var(--shadow-panel);
+    }
+
+    details.collapsible-panel summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-cyan);
+      user-select: none;
+    }
+
+    details.collapsible-panel summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.collapsible-panel summary .summary-arrow {
+      transition: transform 0.2s ease;
+    }
+
+    details.collapsible-panel[open] summary .summary-arrow {
+      transform: rotate(90deg);
+    }
+
+    details.collapsible-panel .details-body {
+      margin-top: 0.85rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 1200px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.05rem;
+      box-shadow: var(--shadow-panel);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-cyan);
+      padding-bottom: 0.55rem;
+      margin-bottom: 0.9rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .field {
+      margin-bottom: 0.9rem;
+    }
+
+    .field > label {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--text-sub);
+      margin-bottom: 0.38rem;
+    }
+
+    .root-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.38rem;
+    }
+
+    .root-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.45rem 0.2rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .root-btn:hover {
+      border-color: var(--accent-cyan);
+    }
+
+    .root-btn.selected {
+      background: rgba(0, 240, 255, 0.18);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    select,
+    input[type="range"] {
+      width: 100%;
+      font-family: inherit;
+    }
+
+    select {
+      background: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem 0.65rem;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    select:focus {
+      outline: none;
+      border-color: var(--accent-cyan);
+    }
+
+    .slider-box {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    input[type="range"] {
+      accent-color: var(--accent-cyan);
+      cursor: pointer;
+    }
+
+    .chip-val {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.2rem 0.5rem;
+      font-size: 0.74rem;
+      color: var(--accent-amber);
+      min-width: 56px;
+      text-align: center;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      color: var(--text-sub);
+      margin-bottom: 0.5rem;
+      cursor: pointer;
+    }
+
+    .check-row input {
+      accent-color: var(--accent-magenta);
+      cursor: pointer;
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .btn-ctrl {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.58rem 0.5rem;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      transition: all 0.18s ease;
+    }
+
+    .btn-ctrl.play {
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+      background: rgba(0, 240, 255, 0.12);
+    }
+
+    .btn-ctrl.chord {
+      border-color: var(--accent-magenta);
+      color: var(--accent-magenta);
+      background: rgba(255, 42, 133, 0.12);
+    }
+
+    .btn-ctrl.span-2 {
+      grid-column: span 2;
+    }
+
+    .btn-ctrl:hover {
+      filter: brightness(1.12);
+      transform: translateY(-1px);
+    }
+
+    /* ==========================================================================
+       ESCENARIO CENTRAL DEL LIENZO HEXAGRAMÁTICO
+       ========================================================================== */
+    .stage-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.95rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      box-shadow: var(--shadow-panel);
+    }
+
+    .canvas-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 600px;
+      margin: 0 auto;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--canvas-bg);
+    }
+
+    canvas#hexagramCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .stage-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.73rem;
+      color: var(--text-sub);
+      padding: 0 0.2rem;
+    }
+
+    .freq-readout {
+      color: var(--accent-amber);
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       PANEL DERECHO — ANÁLISIS Y PEDAGOGÍA
+       ========================================================================== */
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.7rem 0.8rem;
+      margin-bottom: 0.7rem;
+    }
+
+    .stat-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .stat-val {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .stat-val.cyan { color: var(--accent-cyan); }
+    .stat-val.magenta { color: var(--accent-magenta); }
+    .stat-val.amber { color: var(--accent-amber); }
+
+    .note-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: 0.35rem;
+    }
+
+    .note-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.18rem 0.48rem;
+      border-radius: 6px;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    }
+
+    .theory-box {
+      background: var(--bg-card);
+      border-left: 3px solid var(--accent-cyan);
+      border-radius: 8px;
+      padding: 0.8rem;
+      font-size: 0.77rem;
+      color: var(--text-sub);
+    }
+
+    .theory-box strong {
+      display: block;
+      color: var(--text-main);
+      margin-bottom: 0.3rem;
+    }
+
+    /* ==========================================================================
+       SECCIÓN INFERIOR — REFERENCIAS Y PIE DE PÁGINA
+       ========================================================================== */
+    .refs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.9rem;
+    }
+
+    @media (max-width: 960px) {
+      .refs-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .ref-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem;
+      font-size: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .ref-item h3 {
+      font-size: 0.8rem;
+      color: var(--accent-cyan);
+    }
+
+    .ref-item p {
+      color: var(--text-sub);
+    }
+
+    .ref-item a {
+      color: var(--accent-amber);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.72rem;
+    }
+
+    .ref-item a:hover {
+      text-decoration: underline;
+    }
+
+    footer {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      padding: 1.15rem 1.35rem;
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--text-sub);
+      margin-top: 0.5rem;
+    }
+
+    .footer-motto {
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 0.4rem;
+    }
+
+    .footer-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .footer-row a {
+      color: var(--accent-cyan);
+      text-decoration: none;
+    }
+
+    .footer-row a:hover {
+      text-decoration: underline;
+    }
+
+    .sig-mago {
+      color: #00e676;
+      font-weight: 700;
+    }
+
+    .sig-spain {
+      color: #ff2a55;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-group">
+      <div class="brand-badge" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color: var(--accent-cyan)">
+          <polygon points="12,2 15,8 21,7 17,12 21,17 15,16 12,22 9,16 3,17 7,12 3,7 9,8"></polygon>
+          <circle cx="12" cy="12" r="2.5" fill="var(--accent-magenta)" stroke="none"></circle>
+        </svg>
+      </div>
+      <div class="brand-titles">
+        <h1 data-i18n="title">Star Music Lab</h1>
+        <span class="subtitle" data-i18n="subtitle">The Secret Pattern of Music · Estrella de 6 Puntas (12 Hexágonos)</span>
+        <span class="motto-inline" data-i18n="motto">«Tecnósfera al servicio de la Biósfera.» — «La Paz Es El Camino.»</span>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="segmented" role="group" aria-label="Language switcher">
+        <button type="button" class="seg-btn active" data-lang="es">ES</button>
+        <button type="button" class="seg-btn" data-lang="en">EN</button>
+        <button type="button" class="seg-btn" data-lang="fr">FR</button>
+      </div>
+
+      <button type="button" id="finishToggle" class="toggle-pill active-neon">
+        <span id="finishIcon">✦</span>
+        <span id="finishLabel" data-i18n="finishNeon">Acabado: Neón</span>
+      </button>
+
+      <button type="button" id="themeToggle" class="toggle-pill">
+        <span id="themeIcon">☀️</span>
+        <span id="themeLabel" data-i18n="themeLight">Modo Claro</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="workspace-grid">
+      <!-- ESCENARIO CENTRAL DE LA ESTRELLA + BOTONES DE ACCIÓN INMEDIATA -->
+      <section class="stage-panel">
+        <div class="btn-grid" style="margin-top: 0; grid-template-columns: repeat(2, 1fr);">
+          <button type="button" id="btnPlayArp" class="btn-ctrl play">
+            <span>▶</span> <span data-i18n="btnArp">Sonar Escala (de corrido)</span>
+          </button>
+          <button type="button" id="btnPlayWinding" class="btn-ctrl play">
+            <span>↻</span> <span data-i18n="btnWindSeq">Enrollar 0→11 (de corrido)</span>
+          </button>
+          <button type="button" id="btnPlayChord" class="btn-ctrl chord">
+            <span>◈</span> <span data-i18n="btnChord">Acorde</span>
+          </button>
+          <button type="button" id="btnStopAudio" class="btn-ctrl">
+            <span>■</span> <span data-i18n="btnStop">Detener</span>
+          </button>
+        </div>
+
+        <div class="canvas-frame" style="max-height: 490px;">
+          <canvas id="hexagramCanvas"></canvas>
+        </div>
+
+        <div class="stage-footer">
+          <span data-i18n="canvasHint">✦ Pulsa cualquier hexágono (0–11) o el núcleo</span>
+          <span class="freq-readout" id="freqStatus">A4 = 440.00 Hz</span>
+        </div>
+      </section>
+
+      <!-- PANEL DE SELECCIÓN COMPACTO A LA DERECHA (SIN SCROLL) -->
+      <aside class="panel">
+        <div class="panel-header">
+          <span data-i18n="panelControls">01 · Geometría y Síntesis</span>
+          <span>ℤ₁₂</span>
+        </div>
+
+        <div class="field">
+          <label data-i18n="rootLabel">Nota Tónica (Grado 0):</label>
+          <div class="root-grid" id="rootButtons" style="grid-template-columns: repeat(6, 1fr);"></div>
+        </div>
+
+        <div class="field">
+          <label for="scaleSelect" data-i18n="scaleLabel">Escala / Patrón en la Estrella:</label>
+          <select id="scaleSelect"></select>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem;">
+          <div class="field">
+            <label for="bpmSlider" data-i18n="bpmLabel">Tempo (BPM):</label>
+            <div class="slider-box">
+              <input type="range" id="bpmSlider" min="60" max="220" step="5" value="125" />
+              <span class="chip-val" id="bpmChip">125</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="phaseSlider" data-i18n="phaseLabel">Giro Estrella:</label>
+            <div class="slider-box">
+              <input type="range" id="phaseSlider" min="0" max="11" step="1" value="0" />
+              <span class="chip-val" id="phaseChip">+0 st</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="timbreSelect" data-i18n="timbreLabel">Timbre Web Audio API:</label>
+          <select id="timbreSelect">
+            <option value="triangle" data-i18n="timbreTriangle">Triangular (Cálido didáctico)</option>
+            <option value="sine" data-i18n="timbreSine">Senoidal (Puro fundamental)</option>
+            <option value="sawtooth" data-i18n="timbreSaw">Diente de Sierra (Armónico brillante)</option>
+            <option value="organ" data-i18n="timbreOrgan">Órgano Armónico (Octava + Quinta)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label data-i18n="windingModeLabel">Enrollamiento en Estrella (0 → 11):</label>
+          <div class="segmented" style="width: 100%; display: grid; grid-template-columns: 1fr 1fr;" role="group" aria-label="Winding mode">
+            <button type="button" id="btnWindingFull" class="seg-btn active" data-i18n="windingFull">Completa (12)</button>
+            <button type="button" id="btnWindingStep" class="seg-btn" data-i18n="windingStep">Paso a Paso</button>
+          </div>
+          <div id="stepControlsRow" class="btn-grid" style="display: none; margin-top: 0.45rem;">
+            <button type="button" id="btnPrevStep" class="btn-ctrl"><span>◀</span> <span data-i18n="btnPrev">Anterior</span></button>
+            <button type="button" id="btnNextStep" class="btn-ctrl play"><span data-i18n="btnNext">Siguiente</span> <span>▶</span></button>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom: 0;">
+          <label data-i18n="overlaysLabel">Capas Geodésicas Auxiliares:</label>
+          <label class="check-row">
+            <input type="checkbox" id="chkTriangles" checked />
+            <span data-i18n="chkTriangles">Doble triángulo equilátero (Tonos enteros)</span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="chkSpiral" checked />
+            <span data-i18n="chkSpiral">Espiral cromática de enrollamiento (0 → 11)</span>
+          </label>
+          <label class="check-row" style="margin-bottom: 0;">
+            <input type="checkbox" id="chkSemitones" checked />
+            <span data-i18n="chkSemitones">Mostrar índice cromático (0–11)</span>
+          </label>
+        </div>
+      </aside>
+    </section>
+
+    <!-- PANEL 02 PLEGABLE (PLEGADO POR DEFECTO AL INICIAR) -->
+    <details class="collapsible-panel">
+      <summary>
+        <span data-i18n="panelAnalysis">02 · Lectura Matemática y Guía para Estudiantes (Pulsa para desplegar)</span>
+        <span class="summary-arrow">▶</span>
+      </summary>
+      <div class="details-body">
+        <div>
+          <div class="stat-card">
+            <div class="stat-label" data-i18n="statActive">Clases de Altura Activas</div>
+            <div class="note-pills" id="activeNotePills"></div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label" data-i18n="statSteps">Pasos Interválicos (Semitonos)</div>
+            <div class="stat-val cyan" id="outSteps">2 - 2 - 1 - 2 - 2 - 2 - 1</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label" data-i18n="statGeometry">Posición en la Estrella de 6 Puntas</div>
+            <div class="stat-val amber" id="outStarPos">Puntas exteriores + Valles interiores</div>
+          </div>
+
+          <div class="stat-card" style="margin-bottom: 0;">
+            <div class="stat-label" data-i18n="statSet">Conjunto ℤ₁₂ y Forte</div>
+            <div class="stat-val magenta" id="outForte">[0, 2, 4, 5, 7, 9, 11] · 7-35</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="theory-box">
+            <strong data-i18n="theoryHeading">Principio de Enrollamiento en Estrella</strong>
+            <p id="theoryBody"></p>
+          </div>
+
+          <div class="theory-box" style="margin-top: 0.75rem; border-left-color: var(--accent-magenta);">
+            <strong data-i18n="studentGuideHeading">Guía Rápida para Estudiantes</strong>
+            <p data-i18n="studentGuideBody" style="margin-bottom: 0.45rem;"></p>
+            <ul style="padding-left: 1.05rem; font-size: 0.73rem; display: flex; flex-direction: column; gap: 0.3rem;">
+              <li data-i18n="studentTip1"></li>
+              <li data-i18n="studentTip2"></li>
+              <li data-i18n="studentTip3"></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- PANEL 03 PLEGABLE (REFERENCIAS CIENTÍFICAS PLEGADAS POR DEFECTO) -->
+    <details class="collapsible-panel">
+      <summary>
+        <span data-i18n="panelRefs">03 · Investigación y Referencias Verificables (Pulsa para desplegar)</span>
+        <span class="summary-arrow">▶</span>
+      </summary>
+      <div class="refs-grid" style="margin-top: 0.85rem; padding-top: 0.85rem; border-top: 1px solid var(--border);">
+        <article class="ref-item">
+          <div>
+            <h3 data-i18n="ref1Title">The Secret Pattern of Music (Áureo Puerta Carreño)</h3>
+            <p data-i18n="ref1Desc"></p>
+          </div>
+          <a href="https://thesecretpatternofmusic.com/" target="_blank" rel="noopener noreferrer">↗ thesecretpatternofmusic.com</a>
+        </article>
+        <article class="ref-item">
+          <div>
+            <h3 data-i18n="ref2Title">Pitch-Class Set Theory — Allen Forte (1973)</h3>
+            <p data-i18n="ref2Desc"></p>
+          </div>
+          <a href="https://yalebooks.yale.edu/book/9780300021097/the-structure-of-atonal-music/" target="_blank" rel="noopener noreferrer">↗ Yale University Press · ISBN 978-0300021097</a>
+        </article>
+        <article class="ref-item">
+          <div>
+            <h3 data-i18n="ref3Title">A Geometry of Music — Dmitri Tymoczko (2011)</h3>
+            <p data-i18n="ref3Desc"></p>
+          </div>
+          <a href="https://global.oup.com/academic/product/a-geometry-of-music-9780195336672" target="_blank" rel="noopener noreferrer">↗ Oxford University Press · ISBN 978-0195336672</a>
+        </article>
+      </div>
+    </details>
+  </main>
+
+  <footer>
+    <div class="footer-motto" data-i18n="motto">«Tecnósfera al servicio de la Biósfera.» — «La Paz Es El Camino.»</div>
+    <div class="footer-row">
+      <span>© 2026 Pedro Sordo Martínez &lt;amurlaniakea@gmail.com&gt;</span>
+      <span>·</span>
+      <span>AGPL-3.0-or-later</span>
+      <span>·</span>
+      <a href="https://github.com/amurlaniakea/star-music-lab" target="_blank" rel="noopener noreferrer" data-i18n="repoLink">Repositorio GitHub (amurlaniakea/star-music-lab)</a>
+      <span>·</span>
+      <span><span class="sig-mago">MagoPredator</span> · <span class="sig-spain">SPAIN</span></span>
+    </div>
+  </footer>
+
+  <script>
+    // Nombres de las 12 clases de altura y paleta cromática de alto contraste
+    const PITCH_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+    const CHROMA_COLORS = [
+      "#00d4ff", "#0088ff", "#5c5cff", "#a855f7",
+      "#ec4899", "#ff2a55", "#ff6b35", "#f59e0b",
+      "#eab308", "#22c55e", "#10b981", "#06b6d4"
+    ];
+
+    // Catálogo completo de modos griegos, escalas y acordes sobre ℤ₁₂
+    const SCALES = [
+      {
+        id: "major",
+        intervals: [0, 2, 4, 5, 7, 9, 11],
+        forte: "7-35",
+        names: {
+          es: "1. Modo Jónico (Escala Mayor) — 7 Hexágonos",
+          en: "1. Ionian Mode (Major Scale) — 7 Hexagons",
+          fr: "1. Mode Ionien (Gamme Majeure) — 7 Hexagones"
+        },
+        starRole: {
+          es: "Alterna puntas y valles en patrón 2-2-1-2-2-2-1",
+          en: "Alternates points & valleys in 2-2-1-2-2-2-1 step pattern",
+          fr: "Alterne pointes et vallées selon le motif 2-2-1-2-2-2-1"
+        },
+        theory: {
+          es: "El modo Jónico (escala mayor) conecta 7 hexágonos de la estrella siguiendo intervalos de tono y semitono. Los grados 1, 3 y 5 dibujan una tríada mayor luminosa.",
+          en: "Ionian mode (major scale) links 7 star hexagons via whole and half steps. Degrees 1, 3, and 5 trace a bright major triad across the hexagram.",
+          fr: "Le mode Ionien (gamme majeure) relie 7 hexagones de l'étoile par tons et demi-tons, faisant apparaître la triade majeure sur les degrés 1, 3 et 5."
+        }
+      },
+      {
+        id: "dorian",
+        intervals: [0, 2, 3, 5, 7, 9, 10],
+        forte: "7-35",
+        names: {
+          es: "2. Modo Dórico — 7 Hexágonos (Simétrico)",
+          en: "2. Dorian Mode — 7 Hexagons (Symmetric)",
+          fr: "2. Mode Dorien — 7 Hexagones (Symétrique)"
+        },
+        starRole: {
+          es: "Palíndromo interválico 2-1-2-2-2-1-2 en la estrella",
+          en: "Interval palindrome 2-1-2-2-2-1-2 on the star",
+          fr: "Palindrome d'intervalles 2-1-2-2-2-1-2 sur l'étoile"
+        },
+        theory: {
+          es: "El modo Dórico es perfectamente simétrico (2-1-2-2-2-1-2): suena igual ascendente que descendente en su estructura de pasos y posee una 6ª mayor característica sobre acorde menor.",
+          en: "Dorian mode is palindromic (2-1-2-2-2-1-2): its step structure is identical ascending and descending, featuring a bright major 6th over a minor triad.",
+          fr: "Le mode Dorien est symétrique (2-1-2-2-2-1-2) : sa structure d'intervalles est identique en montant et en descendant."
+        }
+      },
+      {
+        id: "phrygian",
+        intervals: [0, 1, 3, 5, 7, 8, 10],
+        forte: "7-35",
+        names: {
+          es: "3. Modo Frigio — 7 Hexágonos (2ª menor)",
+          en: "3. Phrygian Mode — 7 Hexagons (♭2 step)",
+          fr: "3. Mode Phrygien — 7 Hexagones (2nde mineure)"
+        },
+        starRole: {
+          es: "Salto inicial de 1 semitono (punta a valle adyacente)",
+          en: "Initial 1-semitone step (point to adjacent valley)",
+          fr: "Pas initial de 1 demi-ton (pointe vers vallée voisine)"
+        },
+        theory: {
+          es: "El modo Frigio arranca con un semitono inmediato entre los grados 1 y ♭2 (dos hexágonos contiguos en la espiral), creando su sonoridad tensa y modal.",
+          en: "Phrygian begins with an immediate semitone between degrees 1 and ♭2 (two adjacent spiral hexagons), producing its characteristic modal tension.",
+          fr: "Le mode Phrygien débute par un demi-ton immédiat entre les degrés 1 et ♭2 (deux hexagones contigus), créant sa couleur modale."
+        }
+      },
+      {
+        id: "lydian",
+        intervals: [0, 2, 4, 6, 7, 9, 11],
+        forte: "7-35",
+        names: {
+          es: "4. Modo Lidio — 7 Hexágonos (4ª aumentada #4)",
+          en: "4. Lydian Mode — 7 Hexagons (Augmented #4)",
+          fr: "4. Mode Lydien — 7 Hexagones (4te augmentée #4)"
+        },
+        starRole: {
+          es: "Tres tonos seguidos 2-2-2-1-2-2-1 hacia el tritono",
+          en: "Three whole steps 2-2-2-1-2-2-1 reaching the tritone",
+          fr: "Trois tons consécutifs 2-2-2-1-2-2-1 vers le triton"
+        },
+        theory: {
+          es: "El modo Lidio eleva el 4º grado un semitono (#4), desplazando ese vértice hacia el extremo opuesto de la estrella (6 semitonos, el tritono diametral).",
+          en: "Lydian raises the 4th degree by a semitone (#4), shifting that vertex to the diametric opposite of the star (6 semitones, the tritone).",
+          fr: "Le mode Lydien élève le 4e degré d'un demi-ton (#4), plaçant ce sommet à l'opposé diamétral de l'étoile (triton)."
+        }
+      },
+      {
+        id: "mixolydian",
+        intervals: [0, 2, 4, 5, 7, 9, 10],
+        forte: "7-35",
+        names: {
+          es: "5. Modo Mixolidio — 7 Hexágonos (7ª menor ♭7)",
+          en: "5. Mixolydian Mode — 7 Hexagons (Minor ♭7)",
+          fr: "5. Mode Mixolydien — 7 Hexagones (7e mineure ♭7)"
+        },
+        starRole: {
+          es: "Escala mayor con 7ª menor (2-2-1-2-2-1-2)",
+          en: "Major scale with lowered ♭7 (2-2-1-2-2-1-2)",
+          fr: "Gamme majeure avec 7e mineure (2-2-1-2-2-1-2)"
+        },
+        theory: {
+          es: "El modo Mixolidio conserva la tríada mayor brillante pero rebaja la séptima a 10 semitonos (♭7), formando el acorde de séptima de dominante.",
+          en: "Mixolydian keeps the bright major triad while lowering the seventh to 10 semitones (♭7), outlining a dominant seventh sonority.",
+          fr: "Le mode Mixolydien conserve la triade majeure tout en abaissant la septième à 10 demi-tons (♭7), formant l'accord de dominante."
+        }
+      },
+      {
+        id: "minor",
+        intervals: [0, 2, 3, 5, 7, 8, 10],
+        forte: "7-35",
+        names: {
+          es: "6. Modo Eólico (Menor Natural) — 7 Hexágonos",
+          en: "6. Aeolian Mode (Natural Minor) — 7 Hexagons",
+          fr: "6. Mode Éolien (Mineure Naturelle) — 7 Hexagones"
+        },
+        starRole: {
+          es: "Mismo conjunto 7-35 que su relativa mayor desde la 6ª",
+          en: "Same 7-35 set as relative major starting from 6th",
+          fr: "Même ensemble 7-35 que la relative majeure"
+        },
+        theory: {
+          es: "El modo Eólico (escala menor natural) comparte la misma familia geométrica diatónica (7-35) que el modo Jónico, desplazando el centro tonal hacia la tercera menor.",
+          en: "Aeolian mode (natural minor) shares the same diatonic geometric family (7-35) as Ionian, shifting tonal focus to the minor third.",
+          fr: "Le mode Éolien (mineure naturelle) partage la même famille diatonique (7-35) que le mode Ionien avec une tierce mineure."
+        }
+      },
+      {
+        id: "locrian",
+        intervals: [0, 1, 3, 5, 6, 8, 10],
+        forte: "7-35",
+        names: {
+          es: "7. Modo Locrio — 7 Hexágonos (5ª disminuida ♭5)",
+          en: "7. Locrian Mode — 7 Hexagons (Diminished ♭5)",
+          fr: "7. Mode Locrien — 7 Hexagones (5te diminuée ♭5)"
+        },
+        starRole: {
+          es: "Quinta rebajada al tritono diametral (1-2-2-1-2-2-2)",
+          en: "Fifth lowered to diametric tritone (1-2-2-1-2-2-2)",
+          fr: "Quinte abaissée au triton diamétral (1-2-2-1-2-2-2)"
+        },
+        theory: {
+          es: "El modo Locrio sustituye la quinta justa por la quinta disminuida (6 semitonos, eje central diametral de la estrella), generando máxima inestabilidad armónica.",
+          en: "Locrian replaces the perfect fifth with a diminished fifth (6 semitones, diametric star axis), creating maximum harmonic instability.",
+          fr: "Le mode Locrien remplace la quinte juste par une quinte diminuée (6 demi-tons, axe diamétral de l'étoile)."
+        }
+      },
+      {
+        id: "harmonicMinor",
+        intervals: [0, 2, 3, 5, 7, 8, 11],
+        forte: "7-32",
+        names: {
+          es: "Escala Menor Armónica — 7 Hexágonos (Salto 2ª aug)",
+          en: "Harmonic Minor Scale — 7 Hexagons (Aug 2nd leap)",
+          fr: "Gamme Mineure Harmonique — 7 Hexagones"
+        },
+        starRole: {
+          es: "Salto característico de 3 semitonos entre ♭6 y 7",
+          en: "Characteristic 3-semitone leap between ♭6 and 7",
+          fr: "Saut caractéristique de 3 demi-tons entre ♭6 et 7"
+        },
+        theory: {
+          es: "Eleva el 7º grado de la menor natural para crear sensible tonal hacia la tónica, generando un salto geométrico amplio de 3 semitonos en la estrella.",
+          en: "Raises the 7th degree of natural minor to create a leading tone, producing a wide 3-semitone geometric leap on the star.",
+          fr: "Élève le 7e degré de la mineure naturelle pour créer une sensible, générant un grand saut de 3 demi-tons sur l'étoile."
+        }
+      },
+      {
+        id: "melodicMinor",
+        intervals: [0, 2, 3, 5, 7, 9, 11],
+        forte: "7-34",
+        names: {
+          es: "Escala Menor Melódica — 7 Hexágonos",
+          en: "Melodic Minor Scale — 7 Hexagons",
+          fr: "Gamme Mineure Mélodique — 7 Hexagones"
+        },
+        starRole: {
+          es: "Tercera menor con tetracordio superior mayor (2-1-2-2-2-2-1)",
+          en: "Minor third with major upper tetrachord (2-1-2-2-2-2-1)",
+          fr: "Tierce mineure avec tétracorde supérieur majeur"
+        },
+        theory: {
+          es: "Combina la tercera menor (3 semitonos) con los grados 6 y 7 mayores, suavizando el salto de la menor armónica y formando el conjunto simétrico 7-34.",
+          en: "Combines a minor third (3 semitones) with major 6th and 7th degrees, smoothing the harmonic minor leap into the symmetric 7-34 set.",
+          fr: "Combine une tierce mineure (3 demi-tons) avec les 6e et 7e degrés majeurs, formant l'ensemble symétrique 7-34."
+        }
+      },
+      {
+        id: "wholeToneA",
+        intervals: [0, 2, 4, 6, 8, 10],
+        forte: "6-35",
+        names: {
+          es: "Escala de Tonos Enteros — 6 Hexágonos Simétricos",
+          en: "Whole-Tone Scale — 6 Symmetric Hexagons",
+          fr: "Gamme par Tons — 6 Hexagones Symétriques"
+        },
+        starRole: {
+          es: "Hexágono regular simétrico cada 2 semitonos (60°)",
+          en: "Regular hexagon symmetric every 2 semitones (60°)",
+          fr: "Hexagone régulier symétrique tous les 2 demi-tons (60°)"
+        },
+        theory: {
+          es: "Al avanzar de 2 en 2 semitonos en la estrella de 6 puntas, se recorren exactamente 6 hexágonos equidistantes formando un hexágono regular.",
+          en: "Stepping by 2 semitones around the 6-pointed star visits 6 equidistant hexagons, forming a regular hexagon.",
+          fr: "En avançant de 2 demi-tons autour de l'étoile à 6 branches, on parcourt 6 hexagones équidistants."
+        }
+      },
+      {
+        id: "pentatonicMajor",
+        intervals: [0, 2, 4, 7, 9],
+        forte: "5-35",
+        names: {
+          es: "Pentatónica Mayor — 5 Hexágonos Consonantes",
+          en: "Major Pentatonic — 5 Consonant Hexagons",
+          fr: "Pentatonique Majeure — 5 Hexagones Consonants"
+        },
+        starRole: {
+          es: "Elimina semitonos directos; ciclo de 5 quintas justas",
+          en: "Avoids adjacent semitones; 5-step cycle of fifths",
+          fr: "Évite les demi-tons conjoints ; cycle de 5 quintes"
+        },
+        theory: {
+          es: "La pentatónica mayor selecciona 5 notas libres de fricción de semitono inmediato, generando un polígono estable y muy claro para docencia.",
+          en: "Major pentatonic selects 5 pitches free of immediate semitone friction, producing a stable polygon ideal for ear training.",
+          fr: "La pentatonique majeure sélectionne 5 notes sans frottement de demi-ton immédiat, offrant un motif clair et stable."
+        }
+      },
+      {
+        id: "pentatonicMinor",
+        intervals: [0, 3, 5, 7, 10],
+        forte: "5-35",
+        names: {
+          es: "Pentatónica Menor — 5 Hexágonos",
+          en: "Minor Pentatonic — 5 Hexagons",
+          fr: "Pentatonique Mineure — 5 Hexagones"
+        },
+        starRole: {
+          es: "Saltos de 3-2-2-3-2 semitonos en la estrella",
+          en: "3-2-2-3-2 semitone steps across the star",
+          fr: "Pas de 3-2-2-3-2 demi-tons sur l'étoile"
+        },
+        theory: {
+          es: "Misma geometría básica 5-35 que la pentatónica mayor pero centrada en la tercera menor, base universal del blues, rock y melodías modales.",
+          en: "Same underlying 5-35 geometry as major pentatonic centered on the minor third, foundational across blues, rock, and modal music.",
+          fr: "Même géométrie fondamentale 5-35 centrée sur la tierce mineure, base universelle du blues et des musiques modales."
+        }
+      },
+      {
+        id: "dim7",
+        intervals: [0, 3, 6, 9],
+        forte: "4-28",
+        names: {
+          es: "Cuatríada Disminuida Simétrica — Cuadrado Cruzado",
+          en: "Diminished 7th Chord — Crossed Square",
+          fr: "Accord Diminué 7 — Carré Symétrique"
+        },
+        starRole: {
+          es: "4 vértices separados por 3 semitonos (simetría de orden 4)",
+          en: "4 vertices spaced by 3 semitones (4-fold symmetry)",
+          fr: "4 sommets espacés de 3 demi-tons (symétrie d'ordre 4)"
+        },
+        theory: {
+          es: "Cuatro notas a distancia de tercera menor dividen la octava en 4 partes iguales, trazando dos diagonales que se cruzan en el centro de la estrella.",
+          en: "Four notes separated by minor thirds divide the octave into 4 equal parts, tracing intersecting diagonals across the star.",
+          fr: "Quatre notes distantes d'une tierce mineure divisent l'octave en 4 parties égales et forment une figure symétrique croisée."
+        }
+      },
+      {
+        id: "augTriad",
+        intervals: [0, 4, 8],
+        forte: "3-12",
+        names: {
+          es: "Tríada Aumentada — Triángulo Equilátero",
+          en: "Augmented Triad — Equilateral Triangle",
+          fr: "Triade Augmentée — Triangle Équilatéral"
+        },
+        starRole: {
+          es: "3 notas separadas por 4 semitonos (simetría ternaria)",
+          en: "3 pitches spaced by 4 semitones (3-fold symmetry)",
+          fr: "3 notes espacées de 4 demi-tons (symétrie ternaire)"
+        },
+        theory: {
+          es: "La tríada aumentada divide la octava en 3 terceras mayores idénticas, dibujando un triángulo equilátero exacto sobre la matriz hexagonal.",
+          en: "The augmented triad divides the octave into 3 equal major thirds, drawing an exact equilateral triangle across the hexagram.",
+          fr: "La triade augmentée divise l'octave en 3 tierces majeures égales, dessinant un triangle équilatéral exact."
+        }
+      },
+      {
+        id: "chromatic12",
+        intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+        forte: "12-1",
+        names: {
+          es: "Escala Cromática Completa — 12 Hexágonos Activos",
+          en: "Full Chromatic Scale — All 12 Hexagons Active",
+          fr: "Gamme Chromatique Complète — 12 Hexagones Actifs"
+        },
+        starRole: {
+          es: "Enrollamiento continuo de 12 semitonos en la estrella",
+          en: "Continuous 12-semitone winding around the star",
+          fr: "Enroulement continu des 12 demi-tons sur l'étoile"
+        },
+        theory: {
+          es: "Los 12 hexágonos de la estrella de 6 puntas quedan iluminados siguiendo el enrollamiento cromático continuo de 0 a 11.",
+          en: "All 12 hexagons of the 6-pointed star light up along the continuous chromatic winding from 0 to 11.",
+          fr: "Les 12 hexagones de l'étoile à 6 branches s'illuminent selon l'enroulement chromatique continu de 0 à 11."
+        }
+      }
+    ];
+
+    // Diccionario trilingüe ES / EN / FR
+    const DICT = {
+      es: {
+        title: "Star Music Lab",
+        subtitle: "The Secret Pattern of Music · Estrella de 6 Puntas (12 Hexágonos)",
+        motto: "«Tecnósfera al servicio de la Biósfera.» — «La Paz Es El Camino.»",
+        finishNeon: "Acabado: Neón",
+        finishMatte: "Acabado: Mate",
+        themeLight: "Modo Claro",
+        themeDark: "Modo Oscuro",
+        panelControls: "01 · Geometría y Síntesis",
+        rootLabel: "Nota Tónica (Grado 0):",
+        scaleLabel: "Escala / Patrón en la Estrella:",
+        phaseLabel: "Desplazamiento Cromático en Estrella:",
+        windingModeLabel: "Enrollamiento en Estrella (0 → 11):",
+        windingFull: "Completa (12)",
+        windingStep: "Paso a Paso",
+        btnPrev: "Anterior",
+        btnNext: "Siguiente",
+        overlaysLabel: "Capas Geodésicas Auxiliares:",
+        chkTriangles: "Doble triángulo equilátero (Tonos enteros)",
+        chkSpiral: "Espiral cromática de enrollamiento (0 → 11)",
+        chkSemitones: "Mostrar índice cromático (0–11)",
+        timbreLabel: "Timbre Web Audio API:",
+        timbreTriangle: "Triangular (Cálido didáctico)",
+        timbreSine: "Senoidal (Puro fundamental)",
+        timbreSaw: "Diente de Sierra (Armónico brillante)",
+        timbreOrgan: "Órgano Armónico (Octava + Quinta)",
+        bpmLabel: "Tempo del Arpegio (BPM):",
+        btnArp: "Sonar Escala (de corrido)",
+        btnWindSeq: "Enrollar 0 → 11",
+        btnChord: "Acorde",
+        btnStop: "Detener Sonido",
+        canvasHint: "✦ Pulsa o haz clic en cualquier hexágono (0–11) o en el núcleo",
+        panelAnalysis: "02 · Lectura Matemática",
+        statActive: "Clases de Altura Activas",
+        statSteps: "Pasos Interválicos (Semitonos)",
+        statGeometry: "Posición en la Estrella de 6 Puntas",
+        statSet: "Conjunto ℤ₁₂ y Forte",
+        theoryHeading: "Principio de Enrollamiento en Estrella",
+        studentGuideHeading: "Guía Rápida para Estudiantes",
+        studentGuideBody: "Los 12 hexágonos exteriores representan todas las notas cromáticas disponibles. Encima de esa estrella se proyectan las escalas y modos:",
+        studentTip1: "1. Elige una tónica (C–B) y un modo o escala en el desplegable izquierdo.",
+        studentTip2: "2. Pulsa «Sonar Escala (de corrido)» para escucharla entera sin perder el tempo (BPM).",
+        studentTip3: "3. Pulsa «Enrollar 0 → 11» para ver y oír cómo la escala cromática envuelve la estrella.",
+        panelRefs: "03 · Investigación y Referencias Verificables",
+        ref1Title: "The Secret Pattern of Music (Áureo Puerta Carreño)",
+        ref1Desc: "Modelo visual de 12 hexágonos organizados en estrella de seis puntas en espiral, donde cada nota cromática ocupa un hexágono y revela simetrías geométricas de escalas y acordes.",
+        ref2Title: "Pitch-Class Set Theory — Allen Forte (1973)",
+        ref2Desc: "Clasificación formal de conjuntos de alturas en el módulo 12 (ℤ₁₂) mediante nombres de Forte e invariantes interválicos.",
+        ref3Title: "A Geometry of Music — Dmitri Tymoczko (2011)",
+        ref3Desc: "Espacios geométricos de escalas, acordes y conducción de voces mediante simetrías y caminos geodésicos.",
+        repoLink: "Repositorio GitHub (amurlaniakea/star-music-lab)"
+      },
+      en: {
+        title: "Star Music Lab",
+        subtitle: "The Secret Pattern of Music · 6-Pointed Star (12 Hexagons)",
+        motto: "«Technosphere at the service of the Biosphere.» — «Peace Is The Way.»",
+        finishNeon: "Finish: Neon",
+        finishMatte: "Finish: Matte",
+        themeLight: "Light Mode",
+        themeDark: "Dark Mode",
+        panelControls: "01 · Geometry & Synthesis",
+        rootLabel: "Root Note (Degree 0):",
+        scaleLabel: "Scale / Pattern on the Star:",
+        phaseLabel: "Chromatic Shift on Star:",
+        windingModeLabel: "Winding on the Star (0 → 11):",
+        windingFull: "Full (12)",
+        windingStep: "Step by Step",
+        btnPrev: "Previous",
+        btnNext: "Next",
+        overlaysLabel: "Geodesic Overlay Layers:",
+        chkTriangles: "Double equilateral triangles (Whole tones)",
+        chkSpiral: "Chromatic winding spiral (0 → 11)",
+        chkSemitones: "Show chromatic index (0–11)",
+        timbreLabel: "Web Audio API Timbre:",
+        timbreTriangle: "Triangle (Warm didactic)",
+        timbreSine: "Sine (Pure fundamental)",
+        timbreSaw: "Sawtooth (Bright harmonics)",
+        timbreOrgan: "Harmonic Organ (Octave + Fifth)",
+        bpmLabel: "Arpeggio Tempo (BPM):",
+        btnArp: "Play Scale (Continuous)",
+        btnWindSeq: "Wind 0 → 11",
+        btnChord: "Chord",
+        btnStop: "Stop Sound",
+        canvasHint: "✦ Tap or click any hexagon (0–11) or the central core",
+        panelAnalysis: "02 · Mathematical Readout",
+        statActive: "Active Pitch Classes",
+        statSteps: "Interval Steps (Semitones)",
+        statGeometry: "Position on the 6-Pointed Star",
+        statSet: "ℤ₁₂ Set & Forte",
+        theoryHeading: "Star Winding Principle",
+        studentGuideHeading: "Quick Student Guide",
+        studentGuideBody: "The 12 outer hexagons hold all chromatic notes. Scales and Greek modes are projected right onto this star:",
+        studentTip1: "1. Pick a root note (C–B) and a mode or scale from the left selector.",
+        studentTip2: "2. Click «Play Scale (Continuous)» to hear the full sequence at steady BPM.",
+        studentTip3: "3. Click «Wind 0 → 11» to watch and hear the chromatic spiral wrap the star.",
+        panelRefs: "03 · Research & Verifiable References",
+        ref1Title: "The Secret Pattern of Music (Áureo Puerta Carreño)",
+        ref1Desc: "Visual model of 12 hexagons arranged in a six-pointed spiral star where each chromatic note occupies a hexagon and reveals scale and chord symmetries.",
+        ref2Title: "Pitch-Class Set Theory — Allen Forte (1973)",
+        ref2Desc: "Formal classification of pitch sets modulo 12 (ℤ₁₂) using Forte set names and interval vectors.",
+        ref3Title: "A Geometry of Music — Dmitri Tymoczko (2011)",
+        ref3Desc: "Geometric spaces of scales, chords, and voice leading through symmetries and minimal geodesics.",
+        repoLink: "GitHub Repository (amurlaniakea/star-music-lab)"
+      },
+      fr: {
+        title: "Star Music Lab",
+        subtitle: "The Secret Pattern of Music · Étoile à 6 Branches (12 Hexagones)",
+        motto: "« Technosphère au service de la Biosphère. » — « La Paix Est Le Chemin. »",
+        finishNeon: "Finition : Néon",
+        finishMatte: "Finition : Mat",
+        themeLight: "Mode Clair",
+        themeDark: "Mode Sombre",
+        panelControls: "01 · Géométrie et Synthèse",
+        rootLabel: "Note Tonique (Degré 0) :",
+        scaleLabel: "Gamme / Motif sur l'Étoile :",
+        phaseLabel: "Décalage Chromatique sur l'Étoile :",
+        windingModeLabel: "Enroulement sur l'Étoile (0 → 11) :",
+        windingFull: "Complète (12)",
+        windingStep: "Pas à Pas",
+        btnPrev: "Précédent",
+        btnNext: "Suivant",
+        overlaysLabel: "Couches Géodésiques :",
+        chkTriangles: "Double triangle équilatéral (Tons entiers)",
+        chkSpiral: "Spirale chromatique d'enroulement (0 → 11)",
+        chkSemitones: "Afficher l'indice chromatique (0–11)",
+        timbreLabel: "Timbre Web Audio API :",
+        timbreTriangle: "Triangulaire (Chaud pédagogique)",
+        timbreSine: "Sinusoïdal (Fondamentale pure)",
+        timbreSaw: "Dent de Scie (Harmoniques riches)",
+        timbreOrgan: "Orgue Harmonique (Octave + Quinte)",
+        bpmLabel: "Tempo de l'Arpège (BPM) :",
+        btnArp: "Jouer la Gamme (Continu)",
+        btnWindSeq: "Enrouler 0 → 11",
+        btnChord: "Accord",
+        btnStop: "Arrêter le Son",
+        canvasHint: "✦ Touchez ou cliquez sur un hexagone (0–11) ou le cœur central",
+        panelAnalysis: "02 · Lecture Mathématique",
+        statActive: "Classes de Hauteurs Actives",
+        statSteps: "Intervalles (Demi-tons)",
+        statGeometry: "Position sur l'Étoile à 6 Branches",
+        statSet: "Ensemble ℤ₁₂ et Forte",
+        theoryHeading: "Principe d'Enroulement en Étoile",
+        studentGuideHeading: "Guide Rapide pour Étudiants",
+        studentGuideBody: "Les 12 hexagones extérieurs contiennent les 12 notes chromatiques. Les gammes et modes se projettent sur cette étoile :",
+        studentTip1: "1. Choisissez une tonique (C–B) et un mode ou une gamme à gauche.",
+        studentTip2: "2. Cliquez sur « Jouer la Gamme (Continu) » pour l'écouter au tempo (BPM).",
+        studentTip3: "3. Cliquez sur « Enrouler 0 → 11 » pour voir et entendre l'enroulement chromatique.",
+        panelRefs: "03 · Recherche et Références Vérifiables",
+        ref1Title: "The Secret Pattern of Music (Áureo Puerta Carreño)",
+        ref1Desc: "Modèle visuel de 12 hexagones disposés en étoile à six branches en spirale où chaque note chromatique occupe un hexagone.",
+        ref2Title: "Pitch-Class Set Theory — Allen Forte (1973)",
+        ref2Desc: "Classification formelle des ensembles de hauteurs modulo 12 (ℤ₁₂) selon Forte.",
+        ref3Title: "A Geometry of Music — Dmitri Tymoczko (2011)",
+        ref3Desc: "Espaces géométriques des gammes, accords et conduites des voix par symétries et géodésiques.",
+        repoLink: "Dépôt GitHub (amurlaniakea/star-music-lab)"
+      }
+    };
+
+    // Estado de la aplicación
+    const appState = {
+      lang: "es",
+      theme: "dark",
+      neonFinish: true,
+      root: 0,
+      scaleId: "major",
+      phaseShift: 0,
+      showTriangles: true,
+      showSpiral: true,
+      showSemitones: true,
+      windingStepMode: false,
+      revealedCount: 12,
+      timbre: "triangle",
+      bpm: 125,
+      activePulseNote: null,
+      hitTargets: []
+    };
+
+    // Síntesis Web Audio API
+    let audioCtx = null;
+    let timers = [];
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function pitchClassToFreq(pc, octave = 4) {
+      const midi = 12 * (octave + 1) + pc;
+      return 440 * Math.pow(2, (midi - 69) / 12);
+    }
+
+    function triggerSingleNote(pc, octave = 4, duration = 0.6, peakGain = 0.2) {
+      try {
+        const ctxAudio = getAudioContext();
+        const now = ctxAudio.currentTime;
+        const baseFreq = pitchClassToFreq(pc, octave);
+
+        const masterGain = ctxAudio.createGain();
+        masterGain.gain.setValueAtTime(0.0001, now);
+        masterGain.gain.exponentialRampToValueAtTime(peakGain, now + 0.02);
+        masterGain.gain.exponentialRampToValueAtTime(peakGain * 0.55, now + duration * 0.5);
+        masterGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        masterGain.connect(ctxAudio.destination);
+
+        const oscMain = ctxAudio.createOscillator();
+        oscMain.type = appState.timbre === "organ" ? "sine" : appState.timbre;
+        oscMain.frequency.setValueAtTime(baseFreq, now);
+        oscMain.connect(masterGain);
+        oscMain.start(now);
+        oscMain.stop(now + duration + 0.03);
+
+        // Si el timbre es Órgano Armónico, añade armónico de octava y quinta
+        if (appState.timbre === "organ") {
+          const oscOct = ctxAudio.createOscillator();
+          const gainOct = ctxAudio.createGain();
+          oscOct.type = "sine";
+          oscOct.frequency.setValueAtTime(baseFreq * 2, now);
+          gainOct.gain.setValueAtTime(0.35, now);
+          oscOct.connect(gainOct);
+          gainOct.connect(masterGain);
+          oscOct.start(now);
+          oscOct.stop(now + duration + 0.03);
+
+          const oscFifth = ctxAudio.createOscillator();
+          const gainFifth = ctxAudio.createGain();
+          oscFifth.type = "triangle";
+          oscFifth.frequency.setValueAtTime(baseFreq * 1.498, now);
+          gainFifth.gain.setValueAtTime(0.2, now);
+          oscFifth.connect(gainFifth);
+          gainFifth.connect(masterGain);
+          oscFifth.start(now);
+          oscFifth.stop(now + duration + 0.03);
+        }
+
+        document.getElementById("freqStatus").textContent =
+          `${PITCH_NAMES[pc]}${octave} = ${baseFreq.toFixed(2)} Hz`;
+
+        appState.activePulseNote = pc;
+        renderHexagram();
+        const t = setTimeout(() => {
+          if (appState.activePulseNote === pc) {
+            appState.activePulseNote = null;
+            renderHexagram();
+          }
+        }, Math.min(duration * 850, 450));
+        timers.push(t);
+      } catch (err) {
+        console.error("Audio error:", err);
+      }
+    }
+
+    function stopSound() {
+      timers.forEach((id) => clearTimeout(id));
+      timers = [];
+      appState.activePulseNote = null;
+      renderHexagram();
+    }
+
+    function getSelectedScale() {
+      return SCALES.find((s) => s.id === appState.scaleId) || SCALES[0];
+    }
+
+    function getActiveNotes() {
+      const sc = getSelectedScale();
+      return sc.intervals.map((iv) => (appState.root + iv) % 12);
+    }
+
+    function playArpeggioSequence() {
+      stopSound();
+      const notes = getActiveNotes();
+      const stepMs = (60 / appState.bpm) * 1000 * 0.5;
+      let prev = -1;
+      let oct = 4;
+
+      notes.forEach((pc, idx) => {
+        if (idx > 0 && pc < prev) oct = 5;
+        prev = pc;
+        const currentOct = oct;
+        const timer = setTimeout(() => {
+          triggerSingleNote(pc, currentOct, (stepMs / 1000) * 1.35, 0.22);
+        }, idx * stepMs);
+        timers.push(timer);
+      });
+
+      // Octava de resolución final
+      const endOct = oct === 5 || notes[0] === 0 ? 5 : 4;
+      const endTimer = setTimeout(() => {
+        triggerSingleNote(notes[0], endOct, 0.75, 0.22);
+      }, notes.length * stepMs);
+      timers.push(endTimer);
+    }
+
+    function playChromaticWindingSequence() {
+      stopSound();
+      const stepMs = (60 / appState.bpm) * 1000 * 0.45;
+      appState.windingStepMode = true;
+      document.getElementById("btnWindingStep").classList.add("active");
+      document.getElementById("btnWindingFull").classList.remove("active");
+      document.getElementById("stepControlsRow").style.display = "grid";
+
+      for (let i = 0; i < 12; i++) {
+        const timer = setTimeout(() => {
+          appState.revealedCount = i + 1;
+          const notePc = (i + appState.phaseShift) % 12;
+          triggerSingleNote(notePc, 4, (stepMs / 1000) * 1.25, 0.21);
+          renderHexagram();
+        }, i * stepMs);
+        timers.push(timer);
+      }
+
+      const octTimer = setTimeout(() => {
+        const rootPc = appState.phaseShift % 12;
+        triggerSingleNote(rootPc, 5, 0.75, 0.22);
+      }, 12 * stepMs);
+      timers.push(octTimer);
+    }
+
+    function playChordCluster() {
+      stopSound();
+      const notes = getActiveNotes();
+      const g = Math.min(0.2, 0.65 / Math.max(notes.length, 1));
+      let prev = -1;
+      let oct = 4;
+
+      notes.forEach((pc, i) => {
+        if (i > 0 && pc < prev) oct = 5;
+        prev = pc;
+        triggerSingleNote(pc, oct, 1.3, g);
+      });
+    }
+
+    /* ==========================================================================
+       RENDERIZADO DE LA ESTRELLA DE 6 PUNTAS DE 12 HEXÁGONOS (CANVAS)
+       ========================================================================== */
+    const hexCanvas = document.getElementById("hexagramCanvas");
+    const hctx = hexCanvas.getContext("2d");
+
+    function resizeHexCanvas() {
+      const box = hexCanvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      hexCanvas.width = Math.max(1, Math.floor(box.width * dpr));
+      hexCanvas.height = Math.max(1, Math.floor(box.height * dpr));
+      hctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      renderHexagram();
+    }
+
+    function traceRegularHexagon(context, cx, cy, radius, rotationRad = -Math.PI / 2) {
+      context.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const ang = rotationRad + (i * Math.PI) / 3;
+        const px = cx + radius * Math.cos(ang);
+        const py = cy + radius * Math.sin(ang);
+        if (i === 0) context.moveTo(px, py);
+        else context.lineTo(px, py);
+      }
+      context.closePath();
+    }
+
+    function renderHexagram() {
+      const box = hexCanvas.parentElement.getBoundingClientRect();
+      const w = box.width;
+      const h = box.height;
+      const cx = w / 2;
+      const cy = h / 2;
+
+      const isDark = appState.theme === "dark";
+      const useNeon = appState.neonFinish;
+      const activeNotes = getActiveNotes();
+
+      // Fondo del escenario
+      hctx.save();
+      hctx.clearRect(0, 0, w, h);
+      hctx.fillStyle = isDark ? "#04070e" : "#f8fafc";
+      hctx.fillRect(0, 0, w, h);
+
+      // Halo ambiental sutil solo cuando está activo el acabado Neón y modo oscuro
+      if (useNeon && isDark) {
+        const ambient = hctx.createRadialGradient(cx, cy, 12, cx, cy, Math.min(w, h) * 0.48);
+        ambient.addColorStop(0, "rgba(0, 240, 255, 0.10)");
+        ambient.addColorStop(0.6, "rgba(255, 42, 133, 0.04)");
+        ambient.addColorStop(1, "rgba(4, 7, 14, 0)");
+        hctx.fillStyle = ambient;
+        hctx.fillRect(0, 0, w, h);
+      }
+
+      // Dimensiones geométricas de la estrella de 6 puntas (12 posiciones alrededor del centro)
+      // 6 puntas exteriores (ángulos pares k*60°) y 6 valles interiores (ángulos impares k*60° + 30°).
+      const baseUnit = Math.min(w, h) * 0.088;
+      const hexRadius = baseUnit * 0.86;
+      const outerOrbitR = baseUnit * 3.88;
+      const innerOrbitR = baseUnit * 2.52;
+
+      // Estrella de 6 puntas explícita: dos triángulos equiláteros entrelazados
+      // Triángulo 1: apunta hacia arriba (vértices a -90°, 30°, 150°)
+      // Triángulo 2: apunta hacia abajo (vértices a 90°, -150°, -30°)
+      const starApexR = baseUnit * 4.55;
+      const drawStarHexagramOutline = (angleOffsetRad, strokeStyle, fillStyle, lineW) => {
+        hctx.save();
+        hctx.beginPath();
+        for (let v = 0; v < 3; v++) {
+          const a = angleOffsetRad + (v * 2 * Math.PI) / 3;
+          const vx = cx + starApexR * Math.cos(a);
+          const vy = cy + starApexR * Math.sin(a);
+          if (v === 0) hctx.moveTo(vx, vy);
+          else hctx.lineTo(vx, vy);
+        }
+        hctx.closePath();
+        if (fillStyle) {
+          hctx.fillStyle = fillStyle;
+          hctx.fill();
+        }
+        if (strokeStyle) {
+          hctx.lineWidth = lineW;
+          hctx.strokeStyle = strokeStyle;
+          if (useNeon) {
+            hctx.shadowBlur = isDark ? 14 : 6;
+            hctx.shadowColor = strokeStyle;
+          }
+          hctx.stroke();
+        }
+        hctx.restore();
+      };
+
+      const upTriStroke = isDark ? "rgba(0, 240, 255, 0.34)" : "rgba(2, 132, 199, 0.32)";
+      const downTriStroke = isDark ? "rgba(255, 42, 133, 0.34)" : "rgba(219, 39, 119, 0.32)";
+      drawStarHexagramOutline(-Math.PI / 2, upTriStroke, isDark ? "rgba(0, 240, 255, 0.03)" : "rgba(2, 132, 199, 0.03)", 1.75);
+      drawStarHexagramOutline(Math.PI / 2, downTriStroke, isDark ? "rgba(255, 42, 133, 0.03)" : "rgba(219, 39, 119, 0.03)", 1.75);
+
+      const starSlots = [];
+      for (let slot = 0; slot < 12; slot++) {
+        const angle = (slot * Math.PI) / 6 - Math.PI / 2;
+        const isOuterPoint = slot % 2 === 0;
+        const orbitR = isOuterPoint ? outerOrbitR : innerOrbitR;
+        const x = cx + orbitR * Math.cos(angle);
+        const y = cy + orbitR * Math.sin(angle);
+
+        // Enrollamiento cromático continuo 0..11 más desplazamiento de fase
+        const noteIdx = (slot + appState.phaseShift) % 12;
+
+        starSlots.push({
+          slot,
+          noteIdx,
+          x,
+          y,
+          r: hexRadius,
+          isOuterPoint
+        });
+      }
+
+      // Mapa rápido noteIdx -> coordenada en la estrella
+      const noteToPos = new Array(12);
+      starSlots.forEach((s) => {
+        noteToPos[s.noteIdx] = s;
+      });
+
+      const visibleLimit = appState.windingStepMode ? appState.revealedCount : 12;
+
+      // Helper para dibujar flecha direccional a lo largo del enrollamiento
+      const drawArrowBetween = (fromPt, toPt, color, alpha = 0.85) => {
+        const dx = toPt.x - fromPt.x;
+        const dy = toPt.y - fromPt.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 1) return;
+        const ux = dx / dist;
+        const uy = dy / dist;
+        // Punto medio desplazado ligeramente hacia el centro para formar espiral visible
+        const mx = (fromPt.x + toPt.x) * 0.5 + (cx - (fromPt.x + toPt.x) * 0.5) * 0.14;
+        const my = (fromPt.y + toPt.y) * 0.5 + (cy - (fromPt.y + toPt.y) * 0.5) * 0.14;
+        const ang = Math.atan2(my - fromPt.y, mx - fromPt.x);
+        const headLen = Math.max(7, baseUnit * 0.14);
+
+        hctx.save();
+        hctx.globalAlpha = alpha;
+        hctx.fillStyle = color;
+        hctx.beginPath();
+        hctx.moveTo(mx + headLen * Math.cos(ang), my + headLen * Math.sin(ang));
+        hctx.lineTo(mx - headLen * Math.cos(ang - 0.55), my - headLen * Math.sin(ang - 0.55));
+        hctx.lineTo(mx - headLen * Math.cos(ang + 0.55), my - headLen * Math.sin(ang + 0.55));
+        hctx.closePath();
+        hctx.fill();
+        hctx.restore();
+      };
+
+      // 1. Capa auxiliar: Doble triángulo equilátero (los dos ciclos de tonos enteros)
+      if (appState.showTriangles) {
+        [0, 1].forEach((parity) => {
+          hctx.save();
+          hctx.beginPath();
+          for (let t = 0; t < 3; t++) {
+            const targetNote = (t * 4 + parity) % 12;
+            const p = noteToPos[targetNote];
+            if (t === 0) hctx.moveTo(p.x, p.y);
+            else hctx.lineTo(p.x, p.y);
+          }
+          hctx.closePath();
+          hctx.lineWidth = 1.3;
+          hctx.setLineDash([5, 5]);
+          hctx.strokeStyle = parity === 0
+            ? (isDark ? "rgba(0, 240, 255, 0.28)" : "rgba(2, 132, 199, 0.25)")
+            : (isDark ? "rgba(255, 42, 133, 0.28)" : "rgba(219, 39, 119, 0.25)");
+          if (useNeon) {
+            hctx.shadowBlur = 8;
+            hctx.shadowColor = parity === 0 ? "#00f0ff" : "#ff2a85";
+          }
+          hctx.stroke();
+          hctx.restore();
+        });
+      }
+
+      // 2. Traza de enrollamiento cromático en espiral (0 -> 1 -> ... -> visibleLimit - 1)
+      if (appState.showSpiral && visibleLimit > 1) {
+        const spiralColor = isDark ? "#ffbe0b" : "#d97706";
+        hctx.save();
+        hctx.beginPath();
+        for (let n = 0; n < visibleLimit; n++) {
+          const p = noteToPos[n];
+          if (n === 0) hctx.moveTo(p.x, p.y);
+          else {
+            const prevP = noteToPos[n - 1];
+            const ctrlX = (prevP.x + p.x) * 0.5 + (cx - (prevP.x + p.x) * 0.5) * 0.14;
+            const ctrlY = (prevP.y + p.y) * 0.5 + (cy - (prevP.y + p.y) * 0.5) * 0.14;
+            hctx.quadraticCurveTo(ctrlX, ctrlY, p.x, p.y);
+          }
+        }
+        hctx.lineWidth = appState.windingStepMode ? 2.6 : 1.7;
+        hctx.strokeStyle = spiralColor;
+        if (useNeon) {
+          hctx.shadowBlur = isDark ? 12 : 5;
+          hctx.shadowColor = spiralColor;
+        }
+        hctx.stroke();
+        hctx.restore();
+
+        for (let n = 1; n < visibleLimit; n++) {
+          drawArrowBetween(noteToPos[n - 1], noteToPos[n], spiralColor, appState.windingStepMode ? 0.95 : 0.72);
+        }
+      }
+
+      // 3. Polígono geodésico de la escala o acorde activo (entre notas visibles)
+      const visibleActiveNotes = activeNotes.filter((pc) => pc < visibleLimit);
+      if (visibleActiveNotes.length > 1) {
+        hctx.save();
+        hctx.beginPath();
+        visibleActiveNotes.forEach((pc, idx) => {
+          const p = noteToPos[pc];
+          if (idx === 0) hctx.moveTo(p.x, p.y);
+          else hctx.lineTo(p.x, p.y);
+        });
+        hctx.closePath();
+
+        const polyStroke = isDark ? "#00f0ff" : "#0284c7";
+        hctx.strokeStyle = polyStroke;
+        hctx.lineWidth = 3;
+        hctx.fillStyle = isDark ? "rgba(0, 240, 255, 0.11)" : "rgba(2, 132, 199, 0.10)";
+
+        if (useNeon) {
+          hctx.shadowBlur = isDark ? 20 : 8;
+          hctx.shadowColor = polyStroke;
+        } else {
+          hctx.shadowBlur = 0;
+        }
+
+        hctx.fill();
+        hctx.stroke();
+        hctx.restore();
+      }
+
+      // 4. Núcleo hexagonal central (representa la tónica / eje de resonancia)
+      const coreR = baseUnit * 1.05;
+      const rootColor = CHROMA_COLORS[appState.root];
+      hctx.save();
+      traceRegularHexagon(hctx, cx, cy, coreR, 0);
+      hctx.fillStyle = isDark ? "#121d33" : "#e2e8f0";
+      if (useNeon) {
+        hctx.shadowBlur = isDark ? 18 : 6;
+        hctx.shadowColor = rootColor;
+      }
+      hctx.fill();
+      hctx.lineWidth = 2.5;
+      hctx.strokeStyle = rootColor;
+      hctx.stroke();
+
+      hctx.fillStyle = isDark ? "#ffffff" : "#0f172a";
+      hctx.font = `700 ${Math.round(baseUnit * 0.42)}px "JetBrains Mono", monospace`;
+      hctx.textAlign = "center";
+      hctx.textBaseline = "middle";
+      hctx.fillText(PITCH_NAMES[appState.root], cx, cy - 4);
+
+      hctx.fillStyle = isDark ? "#9cb1d4" : "#475569";
+      hctx.font = `600 ${Math.round(baseUnit * 0.24)}px "JetBrains Mono", monospace`;
+      hctx.fillText("ROOT", cx, cy + baseUnit * 0.34);
+      hctx.restore();
+
+      // 5. Los 12 hexágonos de la estrella de 6 puntas
+      const targets = [{ pc: appState.root, x: cx, y: cy, r: coreR }];
+
+      starSlots.forEach((slotObj) => {
+        const pc = slotObj.noteIdx;
+        const isWound = pc < visibleLimit;
+        const isActive = isWound && activeNotes.includes(pc);
+        const isRoot = pc === appState.root;
+        const isPulsing = pc === appState.activePulseNote;
+        const chroma = CHROMA_COLORS[pc];
+
+        hctx.save();
+        traceRegularHexagon(hctx, slotObj.x, slotObj.y, slotObj.r, 0);
+
+        if (!isWound) {
+          hctx.fillStyle = isDark ? "rgba(16, 25, 45, 0.35)" : "rgba(226, 232, 240, 0.45)";
+          hctx.shadowBlur = 0;
+        } else if (isPulsing) {
+          hctx.fillStyle = "#ffffff";
+          if (useNeon) {
+            hctx.shadowBlur = 26;
+            hctx.shadowColor = chroma;
+          }
+        } else if (isActive || isRoot) {
+          hctx.fillStyle = chroma;
+          if (useNeon) {
+            hctx.shadowBlur = isDark ? 18 : 8;
+            hctx.shadowColor = chroma;
+          }
+        } else {
+          hctx.fillStyle = isDark ? "#15223d" : "#e2e8f0";
+          hctx.shadowBlur = 0;
+        }
+        hctx.fill();
+
+        // Borde del hexágono
+        hctx.lineWidth = !isWound ? 1 : isRoot ? 3 : isActive ? 2.2 : 1.5;
+        hctx.strokeStyle = !isWound
+          ? (isDark ? "rgba(71, 95, 138, 0.35)" : "rgba(148, 163, 184, 0.45)")
+          : isPulsing
+          ? chroma
+          : isRoot
+          ? (isDark ? "#ffffff" : "#0f172a")
+          : isActive
+          ? chroma
+          : (isDark ? "#4a6799" : "#64748b");
+        hctx.stroke();
+
+        // Bisel interior sutil para realzar la forma hexagonal
+        traceRegularHexagon(hctx, slotObj.x, slotObj.y, slotObj.r * 0.82, 0);
+        hctx.lineWidth = 0.8;
+        hctx.strokeStyle = !isWound
+          ? "transparent"
+          : (isActive || isRoot || isPulsing)
+          ? "rgba(255, 255, 255, 0.35)"
+          : (isDark ? "rgba(156, 177, 212, 0.14)" : "rgba(15, 23, 42, 0.12)");
+        hctx.stroke();
+        hctx.restore();
+
+        // Texto de nota e índice cromático (0..11)
+        hctx.save();
+        const textColor = !isWound
+          ? (isDark ? "rgba(100, 121, 158, 0.45)" : "rgba(100, 116, 139, 0.45)")
+          : isPulsing
+          ? "#050811"
+          : (isActive || isRoot)
+          ? "#ffffff"
+          : (isDark ? "#eef4ff" : "#0f172a");
+
+        hctx.fillStyle = textColor;
+        hctx.font = `700 ${Math.round(slotObj.r * 0.44)}px "JetBrains Mono", monospace`;
+        hctx.textAlign = "center";
+        hctx.textBaseline = "middle";
+        const yOffset = appState.showSemitones ? -slotObj.r * 0.13 : 0;
+        hctx.fillText(PITCH_NAMES[pc], slotObj.x, slotObj.y + yOffset);
+
+        if (appState.showSemitones) {
+          hctx.font = `600 ${Math.round(slotObj.r * 0.25)}px "JetBrains Mono", monospace`;
+          hctx.fillStyle = !isWound
+            ? (isDark ? "rgba(100, 121, 158, 0.35)" : "rgba(100, 116, 139, 0.35)")
+            : isPulsing
+            ? "#050811"
+            : (isActive || isRoot)
+            ? "rgba(255,255,255,0.92)"
+            : (isDark ? "#9cb1d4" : "#475569");
+          hctx.fillText(`#${pc}`, slotObj.x, slotObj.y + slotObj.r * 0.28);
+        }
+        hctx.restore();
+
+        targets.push({ pc, x: slotObj.x, y: slotObj.y, r: slotObj.r });
+      });
+
+      appState.hitTargets = targets;
+      hctx.restore();
+    }
+
+    /* ==========================================================================
+       ACTUALIZACIÓN DE PANELES Y TRADUCCIÓN ES / EN / FR
+       ========================================================================== */
+    function refreshAnalysis() {
+      const sc = getSelectedScale();
+      const active = getActiveNotes();
+
+      // Píldoras coloreadas de notas activas
+      const pillsEl = document.getElementById("activeNotePills");
+      pillsEl.innerHTML = "";
+      active.forEach((pc) => {
+        const pill = document.createElement("span");
+        pill.className = "note-pill";
+        pill.style.backgroundColor = CHROMA_COLORS[pc];
+        pill.textContent = `${PITCH_NAMES[pc]} (${pc})`;
+        pillsEl.appendChild(pill);
+      });
+
+      // Pasos interválicos en semitonos
+      const steps = [];
+      for (let i = 0; i < sc.intervals.length; i++) {
+        const cur = sc.intervals[i];
+        const nxt = i + 1 < sc.intervals.length ? sc.intervals[i + 1] : 12;
+        steps.push(nxt - cur);
+      }
+
+      document.getElementById("outSteps").textContent = steps.join(" - ");
+      document.getElementById("outStarPos").textContent = sc.starRole[appState.lang];
+      document.getElementById("outForte").textContent = `[${sc.intervals.join(", ")}] · Forte ${sc.forte}`;
+      document.getElementById("theoryBody").textContent = sc.theory[appState.lang];
+    }
+
+    function rebuildControls() {
+      const rootContainer = document.getElementById("rootButtons");
+      rootContainer.innerHTML = "";
+      PITCH_NAMES.forEach((name, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "root-btn" + (idx === appState.root ? " selected" : "");
+        b.textContent = name;
+        b.addEventListener("click", () => {
+          appState.root = idx;
+          rebuildControls();
+          refreshAnalysis();
+          renderHexagram();
+          triggerSingleNote(idx, 4, 0.45, 0.2);
+        });
+        rootContainer.appendChild(b);
+      });
+
+      const scaleSel = document.getElementById("scaleSelect");
+      scaleSel.innerHTML = "";
+      SCALES.forEach((sc) => {
+        const opt = document.createElement("option");
+        opt.value = sc.id;
+        opt.textContent = sc.names[appState.lang];
+        if (sc.id === appState.scaleId) opt.selected = true;
+        scaleSel.appendChild(opt);
+      });
+    }
+
+    function applyLocale() {
+      const bundle = DICT[appState.lang];
+      document.documentElement.lang = appState.lang;
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (bundle[key]) {
+          el.textContent = bundle[key];
+        }
+      });
+
+      document.getElementById("finishLabel").textContent =
+        appState.neonFinish ? bundle.finishNeon : bundle.finishMatte;
+
+      document.getElementById("themeLabel").textContent =
+        appState.theme === "dark" ? bundle.themeLight : bundle.themeDark;
+
+      rebuildControls();
+      refreshAnalysis();
+    }
+
+    document.querySelectorAll("[data-lang]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        appState.lang = btn.getAttribute("data-lang");
+        document.querySelectorAll("[data-lang]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        applyLocale();
+        renderHexagram();
+      });
+    });
+
+    document.getElementById("finishToggle").addEventListener("click", () => {
+      appState.neonFinish = !appState.neonFinish;
+      const btn = document.getElementById("finishToggle");
+      btn.classList.toggle("active-neon", appState.neonFinish);
+      document.getElementById("finishIcon").textContent = appState.neonFinish ? "✦" : "◼";
+      applyLocale();
+      renderHexagram();
+    });
+
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      appState.theme = appState.theme === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", appState.theme);
+      document.getElementById("themeIcon").textContent = appState.theme === "dark" ? "☀️" : "🌙";
+      applyLocale();
+      renderHexagram();
+    });
+
+    document.getElementById("btnWindingFull").addEventListener("click", () => {
+      appState.windingStepMode = false;
+      appState.revealedCount = 12;
+      document.getElementById("btnWindingFull").classList.add("active");
+      document.getElementById("btnWindingStep").classList.remove("active");
+      document.getElementById("stepControlsRow").style.display = "none";
+      renderHexagram();
+    });
+
+    document.getElementById("btnWindingStep").addEventListener("click", () => {
+      appState.windingStepMode = true;
+      appState.revealedCount = Math.max(1, Math.min(12, appState.revealedCount || 1));
+      document.getElementById("btnWindingStep").classList.add("active");
+      document.getElementById("btnWindingFull").classList.remove("active");
+      document.getElementById("stepControlsRow").style.display = "grid";
+      const curNote = (appState.revealedCount - 1 + appState.phaseShift) % 12;
+      triggerSingleNote(curNote, 4, 0.45, 0.2);
+      renderHexagram();
+    });
+
+    document.getElementById("btnPrevStep").addEventListener("click", () => {
+      appState.revealedCount = Math.max(1, appState.revealedCount - 1);
+      const curNote = (appState.revealedCount - 1 + appState.phaseShift) % 12;
+      triggerSingleNote(curNote, 4, 0.45, 0.2);
+      renderHexagram();
+    });
+
+    document.getElementById("btnNextStep").addEventListener("click", () => {
+      appState.revealedCount = Math.min(12, appState.revealedCount + 1);
+      const curNote = (appState.revealedCount - 1 + appState.phaseShift) % 12;
+      triggerSingleNote(curNote, 4, 0.45, 0.2);
+      renderHexagram();
+    });
+
+    document.getElementById("scaleSelect").addEventListener("change", (e) => {
+      appState.scaleId = e.target.value;
+      refreshAnalysis();
+      renderHexagram();
+    });
+
+    document.getElementById("phaseSlider").addEventListener("input", (e) => {
+      appState.phaseShift = Number(e.target.value);
+      document.getElementById("phaseChip").textContent = `+${appState.phaseShift} st`;
+      renderHexagram();
+    });
+
+    document.getElementById("chkTriangles").addEventListener("change", (e) => {
+      appState.showTriangles = e.target.checked;
+      renderHexagram();
+    });
+
+    document.getElementById("chkSpiral").addEventListener("change", (e) => {
+      appState.showSpiral = e.target.checked;
+      renderHexagram();
+    });
+
+    document.getElementById("chkSemitones").addEventListener("change", (e) => {
+      appState.showSemitones = e.target.checked;
+      renderHexagram();
+    });
+
+    document.getElementById("timbreSelect").addEventListener("change", (e) => {
+      appState.timbre = e.target.value;
+    });
+
+    document.getElementById("bpmSlider").addEventListener("input", (e) => {
+      appState.bpm = Number(e.target.value);
+      document.getElementById("bpmChip").textContent = appState.bpm;
+    });
+
+    document.getElementById("btnPlayArp").addEventListener("click", playArpeggioSequence);
+    document.getElementById("btnPlayWinding").addEventListener("click", playChromaticWindingSequence);
+    document.getElementById("btnPlayChord").addEventListener("click", playChordCluster);
+    document.getElementById("btnStopAudio").addEventListener("click", stopSound);
+
+    hexCanvas.addEventListener("click", (e) => {
+      const rect = hexCanvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+
+      for (const t of appState.hitTargets) {
+        if (Math.hypot(px - t.x, py - t.y) <= t.r * 1.05) {
+          triggerSingleNote(t.pc, 4, 0.6, 0.24);
+          break;
+        }
+      }
+    });
+
+    window.addEventListener("resize", resizeHexCanvas);
+
+    window.onload = function () {
+      applyLocale();
+      resizeHexCanvas();
+    };
+  </script>
+</body>
+</html>
